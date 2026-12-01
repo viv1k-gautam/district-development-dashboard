@@ -24,7 +24,7 @@ The Streamlit version is a self-contained dashboard prototype using the same ill
 
 ## Data status
 
-All seeded dashboard observations, district metadata, and historical points are illustrative demonstration data, not verified government statistics. The source register records candidate public datasets only; it does not claim that those datasets have been ingested. Do not use the sample scores for planning or policy decisions.
+The dashboard lists all 75 Uttar Pradesh districts from the [Government of Uttar Pradesh district portal](https://uttarpradesh.s3waas.gov.in/). Indicator values currently exist only as illustrative demonstration data for six districts; the other districts display missing values until verified observations are imported. Internal `UP-LIST-*`/`UP-*` codes are placeholders, not official LGD codes. Do not use sample scores for planning or policy decisions. The source register records candidate datasets only; it does not claim those datasets have been ingested.
 
 ## Composite Development Index
 

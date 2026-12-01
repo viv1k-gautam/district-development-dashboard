@@ -27,18 +27,47 @@ const rows = [
   ["Prayagraj", "Uttar Pradesh", "DEMO-UP-005", [82.1, 66.1, 29.8, 56.3, 72.4, 88, 31, 47, 74, 74, 79, 94, 59.6, 83]],
   ["Agra", "Uttar Pradesh", "DEMO-UP-006", [84.7, 69.1, 27.5, 51.4, 71.8, 89, 30, 39, 65, 86, 79, 97, 63.3, 90]],
 ];
-const base = rows.map(([name, state, code, values]) => ({ name, state, code, values: Object.fromEntries(indicators.map((i, n) => [i.key, values[n]])) }));
 
-export const districts = base.map((d, index) => ({
-  ...d,
-  population: [4.41, 3.69, 4.59, 44.4, 5.95, 4.42][index],
-  area: [4038, 1535, 2528, 3483, 5482, 4041][index],
-  // Demonstration trend points; clearly marked forecast in UI.
-  history: [0.86, 0.94, 1].map((factor) => Object.fromEntries(indicators.map((i) => [i.key, +(d.values[i.key] * factor).toFixed(1)]))),
-}));
+// District names follow the Government of Uttar Pradesh district portal.
+// Internal UP-LIST codes are placeholders, not official LGD identifiers.
+export const districtNames = [
+  "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich",
+  "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr",
+  "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad",
+  "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi",
+  "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kushinagar", "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj",
+  "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh",
+  "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar",
+  "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi",
+];
+
+const supplied = new Map(rows.map(([name, state, code, values]) => [name, {
+  name, state, code,
+  values: Object.fromEntries(indicators.map((indicator, index) => [indicator.key, values[index]])),
+}]));
+
+export const districts = districtNames.map((name, index) => {
+  const d = supplied.get(name) ?? {
+    name,
+    state: "Uttar Pradesh",
+    code: `UP-LIST-${String(index + 1).padStart(3, "0")}`,
+    values: Object.fromEntries(indicators.map((indicator) => [indicator.key, null])),
+  };
+  return {
+    ...d,
+    population: null,
+    area: null,
+    // Only existing demonstration observations have synthetic trend points.
+    history: [0.86, 0.94, 1].map((factor) => Object.fromEntries(
+      indicators.map((indicator) => [indicator.key, d.values[indicator.key] == null ? null : +(d.values[indicator.key] * factor).toFixed(1)]),
+    )),
+  };
+});
 
 export function normalize(value, indicator) {
-  const values = districts.map((d) => d.values[indicator.key]);
+  if (value == null || !Number.isFinite(Number(value))) return null;
+  const values = districts.map((d) => d.values[indicator.key]).filter((v) => v != null && Number.isFinite(Number(v)));
+  if (values.length === 0) return null;
   const min = Math.min(...values), max = Math.max(...values);
   if (max === min) return 50;
   const score = ((value - min) / (max - min)) * 100;
@@ -46,8 +75,10 @@ export function normalize(value, indicator) {
 }
 export function sectorScore(district, sector) {
   const list = indicators.filter((i) => i.sector === sector);
-  return list.reduce((sum, i) => sum + normalize(district.values[i.key], i), 0) / list.length;
+  const scores = list.map((i) => normalize(district.values[i.key], i)).filter((score) => score != null);
+  return scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null;
 }
 export function compositeScore(district) {
-  return sectors.reduce((sum, s) => sum + sectorScore(district, s), 0) / sectors.length;
+  const scores = sectors.map((s) => sectorScore(district, s)).filter((score) => score != null);
+  return scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null;
 }
