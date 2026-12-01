@@ -2,6 +2,8 @@
 export const sectors = ["Health", "Education", "Agriculture", "Infrastructure", "Economy"];
 export const periods = ["2019-21", "2015-16", "2011"];
 
+import nfhs5Up from "./nfhs5Up.json";
+
 export const indicators = [
   { key: "institutional_delivery", name: "Institutional delivery", sector: "Health", unit: "%", direction: "higher", source: "NFHS-5 District Factsheet (demo values)" },
   { key: "immunization", name: "Full immunization coverage", sector: "Health", unit: "%", direction: "higher", source: "NFHS-5 District Factsheet (demo values)" },
@@ -46,6 +48,9 @@ const supplied = new Map(rows.map(([name, state, code, values]) => [name, {
   values: Object.fromEntries(indicators.map((indicator, index) => [indicator.key, values[index]])),
 }]));
 
+const officialHealth = new Map(nfhs5Up.map((row) => [String(row.district).trim().toLocaleLowerCase(), row]));
+const usingOfficialNFHS = nfhs5Up.length > 0;
+
 export const districts = districtNames.map((name, index) => {
   const d = supplied.get(name) ?? {
     name,
@@ -53,13 +58,30 @@ export const districts = districtNames.map((name, index) => {
     code: `UP-LIST-${String(index + 1).padStart(3, "0")}`,
     values: Object.fromEntries(indicators.map((indicator) => [indicator.key, null])),
   };
+  if (usingOfficialNFHS) {
+    // Avoid presenting illustrative cross-sector values beside official NFHS data.
+    for (const indicator of indicators) d.values[indicator.key] = null;
+  }
+  const official = officialHealth.get(name.toLocaleLowerCase());
+  if (official) {
+    for (const key of ["institutional_delivery", "immunization", "stunting", "maternal_anemia"]) {
+      d.values[key] = official[key] ?? null;
+    }
+    if (["institutional_delivery", "immunization", "stunting", "maternal_anemia"].some((key) => d.values[key] != null)) {
+      d.nfhs5Year = official.year;
+    }
+    d.nfhs5Source = official.source;
+  }
   return {
     ...d,
+    nfhs5Available: usingOfficialNFHS,
     population: null,
     area: null,
     // Only existing demonstration observations have synthetic trend points.
-    history: [0.86, 0.94, 1].map((factor) => Object.fromEntries(
-      indicators.map((indicator) => [indicator.key, d.values[indicator.key] == null ? null : +(d.values[indicator.key] * factor).toFixed(1)]),
+    history: [0.86, 0.94, 1].map((factor, periodIndex) => Object.fromEntries(
+      indicators.map((indicator) => [indicator.key, usingOfficialNFHS
+        ? (periodIndex === 2 ? d.values[indicator.key] : null)
+        : (d.values[indicator.key] == null ? null : +(d.values[indicator.key] * factor).toFixed(1))]),
     )),
   };
 });
@@ -80,5 +102,5 @@ export function sectorScore(district, sector) {
 }
 export function compositeScore(district) {
   const scores = sectors.map((s) => sectorScore(district, s)).filter((score) => score != null);
-  return scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null;
+  return scores.length === sectors.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null;
 }

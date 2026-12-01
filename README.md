@@ -26,6 +26,24 @@ The Streamlit version is a self-contained dashboard prototype using the same ill
 
 The dashboard lists all 75 Uttar Pradesh districts from the [Government of Uttar Pradesh district portal](https://uttarpradesh.s3waas.gov.in/). Indicator values currently exist only as illustrative demonstration data for six districts; the other districts display missing values until verified observations are imported. Internal `UP-LIST-*`/`UP-*` codes are placeholders, not official LGD codes. Do not use sample scores for planning or policy decisions. The source register records candidate datasets only; it does not claim those datasets have been ingested.
 
+### Import NFHS-5 health indicators from data.gov.in
+
+The repository includes a paginated importer for the NFHS-5 district factsheet resource. It fetches in batches of 10, stores the downloaded India response locally under the ignored `data/raw/` folder, and writes matched Uttar Pradesh observations to `data/processed/nfhs5_up.csv`, `frontend/src/data/nfhs5Up.json`, and `backend/accounts/data/nfhs5Up.json`. The dashboards use the imported values for institutional delivery, full immunization, child stunting, and anaemia when present. Districts or indicators that do not match remain blank; the importer does not estimate missing values.
+
+1. Create your own API key in your data.gov.in account. The sample key shown on the API page is rate limited and is not suitable for a full import.
+2. From the repository root in PowerShell, set the key for the current terminal session and run the importer:
+
+   ```powershell
+   $env:DATA_GOV_IN_API_KEY = "YOUR_PERSONAL_API_KEY"
+   py scripts/fetch_nfhs5.py
+   ```
+
+3. Restart Streamlit. For the React dashboard, rebuild/redeploy the frontend after the generated `nfhs5Up.json` has been saved.
+
+The importer needs outbound access to `api.data.gov.in`. The API key is read from the environment and is never stored in project files. Review the generated district matches and raw data provenance before committing the processed dashboard data. NFHS-5 is from 2019-21; it does not represent current conditions, and it does not provide the other four project sectors.
+
+Django exposes the imported observations at `GET /api/data/districts/`; filter a single district with `?district=Jaunpur`. The route returns source, reference period, match count, and an `available` flag. It reads the generated source file and does not require database migration.
+
 ## Composite Development Index
 
 Indicators are min-max normalized across the six demonstration districts. Higher-is-better indicators use `(x - min) / (max - min) * 100`; lower-is-better indicators reverse the result. Indicator scores are averaged within each sector, and the five sector means have equal weight in the composite. Thus scores and ranks are peer-set dependent, and the result is not an official DDI.

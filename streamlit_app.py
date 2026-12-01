@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -16,6 +18,7 @@ st.set_page_config(
 )
 
 SECTORS = ["Health", "Education", "Agriculture", "Infrastructure", "Economy"]
+NFHS5_PATH = Path(__file__).parent / "data" / "processed" / "nfhs5_up.csv"
 PERIODS = ["2011", "2015-16", "2019-21"]
 INDICATORS = [
     {"key": "institutional_delivery", "name": "Institutional delivery", "sector": "Health", "unit": "%", "direction": "higher", "source": "NFHS-5 District Factsheet (demo values)"},
@@ -64,7 +67,7 @@ UP_DISTRICTS = [
 
 
 @st.cache_data
-def build_data() -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_data(nfhs_signature: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
     existing = {}
     for name, state, code, values, population, area in DISTRICT_ROWS:
         record = {"District": name, "State": state, "District code": code,
@@ -83,7 +86,27 @@ def build_data() -> tuple[pd.DataFrame, pd.DataFrame]:
         })
         records.append(record)
     data = pd.DataFrame(records)
+    nfhs_path = NFHS5_PATH
+    if nfhs_path.exists():
+        nfhs = pd.read_csv(nfhs_path)
+        if {"district", "year"}.issubset(nfhs.columns):
+            # Do not mix the old illustrative rows into an official import.
+            for indicator in [item["key"] for item in INDICATORS]:
+                data[indicator] = None
+            data["Population (lakh)"] = None
+            data["Area (km²)"] = None
+            nfhs["district_key"] = nfhs["district"].astype(str).str.casefold().str.strip()
+            data["district_key"] = data["District"].astype(str).str.casefold().str.strip()
+            for indicator in ("institutional_delivery", "immunization", "stunting", "maternal_anemia"):
+                if indicator in nfhs.columns:
+                    official = nfhs.set_index("district_key")[indicator]
+                    mapped = data["district_key"].map(official)
+                    data[indicator] = mapped
+            data = data.drop(columns=["district_key"])
     catalog = pd.DataFrame(INDICATORS)
+    if nfhs_path.exists():
+        official_source = "NFHS-5 District Factsheet (data.gov.in, 2019-21)"
+        catalog.loc[catalog["key"].isin(["institutional_delivery", "immunization", "stunting", "maternal_anemia"]), "source"] = official_source
     normalized_columns = {}
     for indicator in INDICATORS:
         key = indicator["key"]
@@ -96,12 +119,14 @@ def build_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     for sector in SECTORS:
         keys = catalog.loc[catalog["sector"] == sector, "key"].tolist()
         data[f"{sector} score"] = scores[keys].mean(axis=1)
-    data["DHDI score"] = data[[f"{sector} score" for sector in SECTORS]].mean(axis=1)
+    sector_columns = [f"{sector} score" for sector in SECTORS]
+    data["DHDI score"] = data[sector_columns].mean(axis=1)
+    data.loc[data[sector_columns].isna().any(axis=1), "DHDI score"] = None
     data["State rank"] = data["DHDI score"].rank(method="min", ascending=False).astype("Int64")
     return data, catalog
 
 
-DATA, CATALOG = build_data()
+DATA, CATALOG = build_data(NFHS5_PATH.stat().st_mtime_ns if NFHS5_PATH.exists() else 0)
 COLORS = ["#155eef", "#22a06b", "#f79009", "#875bf7", "#e5484d"]
 st.markdown("""
 <style>
@@ -127,7 +152,12 @@ def district_row(name: str) -> pd.Series:
 
 def show_header(subtitle: str) -> None:
     st.markdown(f'<div class="hero"><h1>District Development Analytics</h1><p>{subtitle}</p></div>', unsafe_allow_html=True)
-    st.markdown('<div class="notice"><b>Demonstration data:</b> district values and scores are illustrative, not verified official statistics. Do not use for policy decisions.</div>', unsafe_allow_html=True)
+    health_keys = ["institutional_delivery", "immunization", "stunting", "maternal_anemia"]
+    official_health_rows = int(DATA[health_keys].notna().any(axis=1).sum())
+    if official_health_rows:
+        st.markdown(f'<div class="notice"><b>Data coverage:</b> NFHS-5 official health observations are loaded for {official_health_rows} UP districts (2019-21). Verified data for education, agriculture, infrastructure, and economy has not been imported.</div>', unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="notice"><b>Demonstration data:</b> district values and scores are illustrative, not verified official statistics. Load the NFHS-5 source data before using results.</div>', unsafe_allow_html=True)
 
 
 def band(score: float) -> str:

@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from rest_framework import status
@@ -17,6 +20,32 @@ class HealthView(APIView):
 
     def get(self, request):
         return Response({"status": "ok"})
+
+
+class DistrictDataView(APIView):
+    """Read the imported, source-attributed NFHS-5 district observations."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        dataset_path = Path(__file__).resolve().parent / "data" / "nfhs5Up.json"
+        try:
+            districts = json.loads(dataset_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            districts = []
+        if not isinstance(districts, list):
+            districts = []
+        selected = request.query_params.get("district", "").strip().casefold()
+        if selected:
+            districts = [row for row in districts if str(row.get("district", "")).casefold() == selected]
+        indicator_keys = ("institutional_delivery", "immunization", "stunting", "maternal_anemia")
+        return Response({
+            "source": "data.gov.in / Ministry of Health and Family Welfare / NFHS-5",
+            "reference_period": "2019-21",
+            "available": any(any(row.get(key) is not None for key in indicator_keys) for row in districts),
+            "count": len(districts),
+            "districts": districts,
+        })
 
 
 def tokens_for(user):
