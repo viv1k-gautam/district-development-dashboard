@@ -67,6 +67,7 @@ export const districts = districtNames.map((name, index) => {
     for (const key of ["institutional_delivery", "immunization", "stunting", "maternal_anemia"]) {
       d.values[key] = official[key] ?? null;
     }
+    d.nfhs5Indicators = official.indicators ?? [];
     if (["institutional_delivery", "immunization", "stunting", "maternal_anemia"].some((key) => d.values[key] != null)) {
       d.nfhs5Year = official.year;
     }

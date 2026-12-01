@@ -24,29 +24,38 @@ The Streamlit version is a self-contained dashboard prototype using the same ill
 
 ## Data status
 
-The dashboard lists all 75 Uttar Pradesh districts from the [Government of Uttar Pradesh district portal](https://uttarpradesh.s3waas.gov.in/). Indicator values currently exist only as illustrative demonstration data for six districts; the other districts display missing values until verified observations are imported. Internal `UP-LIST-*`/`UP-*` codes are placeholders, not official LGD codes. Do not use sample scores for planning or policy decisions. The source register records candidate datasets only; it does not claim those datasets have been ingested.
+The dashboard lists all 75 Uttar Pradesh districts. The supplied NFHS-5 workbook is now imported for all 75 districts, with 107 source indicators per district (2019-21). Four verified health indicators feed the dashboard cards; the district detail page exposes all source fields. The other four project sectors still need verified datasets, so a five-sector composite score is not produced from health data alone. Do not use old illustrative values or NFHS-5 estimates as current conditions. Internal `UP-LIST-*`/`UP-*` codes are placeholders, not official LGD codes.
 
-### Import NFHS-5 health indicators from data.gov.in
+### Import the supplied NFHS-5 Excel workbook
 
-The repository includes a paginated importer for the NFHS-5 district factsheet resource. It fetches in batches of 10, stores the downloaded India response locally under the ignored `data/raw/` folder, and writes matched Uttar Pradesh observations to `data/processed/nfhs5_up.csv`, `frontend/src/data/nfhs5Up.json`, and `backend/accounts/data/nfhs5Up.json`. The dashboards use the imported values for institutional delivery, full immunization, child stunting, and anaemia when present. Districts or indicators that do not match remain blank; the importer does not estimate missing values.
+The importer reads the 75 Uttar Pradesh rows, reconciles older district names (such as Allahabad/Prayagraj and Faizabad/Ayodhya), keeps the full source columns, and emits a long-format file with all 107 indicators per district. It also creates the four dashboard health measures and JSON data for React and Django.
 
-1. Create your own API key in your data.gov.in account. The sample key shown on the API page is rate limited and is not suitable for a full import.
-2. From the repository root in PowerShell, set the key for the current terminal session and run the importer:
+```powershell
+py scripts/import_nfhs5_xls.py "C:\Users\vivek\Downloads\NFHS_5_India_Districts_Factsheet_Data.xls"
+```
+
+Outputs are `data/processed/nfhs5_up_full.csv` (all original columns), `data/processed/nfhs5_up_long.csv` (8,025 district-indicator rows), `data/processed/nfhs5_up.csv` (dashboard fields), and the React/Django JSON files. Percentage values outside 0-100 are marked missing in normalized outputs; original source cells remain in the full CSV and `raw_value` column. The workbook importer needs `xlrd`, included in `requirements.txt`.
+
+### Optional: fetch NFHS-5 through the data.gov.in API
+
+The alternate API importer fetches in batches of 10 and needs outbound access to `api.data.gov.in`.
+
+1. Put a data.gov.in API key in the ignored project `.env` file as `DATA_GOV_IN_API_KEY=...` (or set that environment variable in the current terminal). The sample key shown on the API page is rate limited and may not work for a full import.
+2. From the repository root in PowerShell, run:
 
    ```powershell
-   $env:DATA_GOV_IN_API_KEY = "YOUR_PERSONAL_API_KEY"
    py scripts/fetch_nfhs5.py
    ```
 
 3. Restart Streamlit. For the React dashboard, rebuild/redeploy the frontend after the generated `nfhs5Up.json` has been saved.
 
-The importer needs outbound access to `api.data.gov.in`. The API key is read from the environment and is never stored in project files. Review the generated district matches and raw data provenance before committing the processed dashboard data. NFHS-5 is from 2019-21; it does not represent current conditions, and it does not provide the other four project sectors.
+The API key is read from the environment or ignored local `.env` file and is not included in source control. NFHS-5 is from 2019-21; it does not represent current conditions, and it does not provide the other four project sectors.
 
 Django exposes the imported observations at `GET /api/data/districts/`; filter a single district with `?district=Jaunpur`. The route returns source, reference period, match count, and an `available` flag. It reads the generated source file and does not require database migration.
 
 ## Composite Development Index
 
-Indicators are min-max normalized across the six demonstration districts. Higher-is-better indicators use `(x - min) / (max - min) * 100`; lower-is-better indicators reverse the result. Indicator scores are averaged within each sector, and the five sector means have equal weight in the composite. Thus scores and ranks are peer-set dependent, and the result is not an official DDI.
+When source data for all five sectors is available, indicators are min-max normalized across the selected peer set. Higher-is-better indicators use `(x - min) / (max - min) * 100`; lower-is-better indicators reverse the result. Indicator scores are averaged within each sector, and the five sector means have equal weight in the composite. Health-only NFHS data is not used to calculate an incomplete composite score.
 
 ## CSV integration contract
 

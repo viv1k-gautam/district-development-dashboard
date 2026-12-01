@@ -19,6 +19,7 @@ st.set_page_config(
 
 SECTORS = ["Health", "Education", "Agriculture", "Infrastructure", "Economy"]
 NFHS5_PATH = Path(__file__).parent / "data" / "processed" / "nfhs5_up.csv"
+NFHS5_LONG_PATH = Path(__file__).parent / "data" / "processed" / "nfhs5_up_long.csv"
 PERIODS = ["2011", "2015-16", "2019-21"]
 INDICATORS = [
     {"key": "institutional_delivery", "name": "Institutional delivery", "sector": "Health", "unit": "%", "direction": "higher", "source": "NFHS-5 District Factsheet (demo values)"},
@@ -208,7 +209,7 @@ if page == "Overview":
         best, weakest = max(SECTORS, key=lambda s: row[f"{s} score"]), min(SECTORS, key=lambda s: row[f"{s} score"])
         st.subheader("Key takeaways")
         st.info(f"{selected}'s strongest category is **{best}** ({row[f'{best} score']:.1f}); **{weakest}** ({row[f'{weakest} score']:.1f}) is its lowest-scoring category in the available demonstration peer set.")
-    st.caption("UP has 75 districts. Composite scores are available only for the six districts with illustrative demo values; blank values are missing, not zero.")
+    st.caption("All 75 Uttar Pradesh districts are listed. NFHS-5 health measures are available for the 2019-21 reference period; blank values mean no verified observation.")
 
 elif page == "Compare Districts":
     show_header("Compare indicator values and category scores across two Uttar Pradesh districts.")
@@ -245,11 +246,22 @@ elif page == "Health Indicators":
             long_rows.append({"District": district["District"], "Sector": indicator["sector"], "Indicator": indicator["name"], "Value": district[indicator["key"]], "Unit": indicator["unit"], "Direction": "Higher is better" if indicator["direction"] == "higher" else "Lower is better", "Source note": indicator["source"]})
     table = pd.DataFrame(long_rows)
     st.dataframe(table, hide_index=True, use_container_width=True)
-    st.download_button("Download indicator table (CSV)", table.to_csv(index=False).encode("utf-8"), "district_indicators_demo.csv", "text/csv")
-    st.caption("Reference period labels are indicative only; several values are purely illustrative project data. See Data & Methodology for caveats.")
+    st.download_button("Download indicator table (CSV)", table.to_csv(index=False).encode("utf-8"), "district_indicators.csv", "text/csv")
+    if NFHS5_LONG_PATH.exists():
+        with st.expander("All source indicators from the NFHS-5 district factsheet"):
+            source_data = pd.read_csv(NFHS5_LONG_PATH)
+            if selected_district != "All districts":
+                source_data = source_data[source_data["district"] == selected_district]
+            search = st.text_input("Filter source indicator names", key="nfhs_indicator_search")
+            if search:
+                source_data = source_data[source_data["indicator"].str.contains(search, case=False, na=False)]
+            st.caption("The source workbook provides 107 indicators per district for NFHS-5 (2019-21). Invalid percentage values are blank in the normalized value column; raw cells are retained for review.")
+            st.dataframe(source_data.rename(columns={"district": "District", "indicator": "Source indicator", "value": "Value", "unit": "Unit", "raw_value": "Original cell", "year": "Reference period", "source": "Source"}), hide_index=True, use_container_width=True, height=420)
+            st.download_button("Download filtered NFHS-5 data (CSV)", source_data.to_csv(index=False).encode("utf-8"), "nfhs5_up_indicators.csv", "text/csv")
+    st.caption("NFHS-5 observations are district estimates from 2019-21. Other sectors remain unpopulated until verified source datasets are added.")
 
 elif page == "Rankings":
-    show_header("View the relative composite index and category rankings for the demonstration districts.")
+    show_header("View available health-category scores. A five-sector composite requires verified data across every sector.")
     selected_sector = st.selectbox("Rank by", ["Overall DHDI", *SECTORS])
     score_column = "DHDI score" if selected_sector == "Overall DHDI" else f"{selected_sector} score"
     ranked = DATA.sort_values(score_column, ascending=False, na_position="last").copy()
@@ -264,7 +276,7 @@ else:
     show_header("Review the indicator catalog, source notes, and composite-score method.")
     st.subheader("Composite Development Index")
     st.markdown("Indicators are min–max normalized across districts with available values. Higher-is-better indicators use **(x − min) / (max − min) × 100**; lower-is-better indicators reverse the result. Indicators are averaged within each sector, and the five sector means receive equal weight in the composite.")
-    st.warning("This is a peer-set-dependent prototype score, not an official District Development Index. The six districts with values still use illustrative demo data; the remaining UP districts are listed but their indicator values are missing. Do not use demo scores for planning, evaluation, or policy decisions.")
+    st.warning("This is a peer-set-dependent prototype score, not an official District Development Index. NFHS-5 source data covers the Health sector only; Education, Agriculture, Infrastructure, and Economy need verified sources before a five-sector score can be calculated.")
     st.markdown("**Administrative district list:** [Government of Uttar Pradesh district portal](https://uttarpradesh.s3waas.gov.in/) (75 districts). The new district rows use internal `UP-###` placeholders, not official LGD codes.")
     st.subheader("Indicator catalog and source status")
     st.dataframe(CATALOG.rename(columns={"key": "Field", "name": "Indicator", "sector": "Sector", "unit": "Unit", "direction": "Preferred direction", "source": "Source note"}), hide_index=True, use_container_width=True)
@@ -275,4 +287,4 @@ else:
     st.download_button("Download demonstration dataset (CSV)", csv, "district_demo_data.csv", "text/csv")
 
 st.divider()
-st.caption("DHDAD prototype • Uttar Pradesh • Observations are illustrative demonstration data • Verify and replace with authoritative sources before any real-world use.")
+st.caption("DHDAD prototype • Uttar Pradesh • NFHS-5 health factsheet reference period: 2019-21 • Remaining sector observations require authoritative sources.")

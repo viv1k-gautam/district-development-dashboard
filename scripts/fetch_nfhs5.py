@@ -1,8 +1,8 @@
 """Fetch the official NFHS-5 district factsheet API and create dashboard data.
 
-Set DATA_GOV_IN_API_KEY in the environment before running this script. The API
-key is never written to disk or printed. The API's sample key is rate limited
-and should not be used for a full import.
+Set DATA_GOV_IN_API_KEY in the environment or the project .env file before
+running this script. The key is never printed. The API's sample key is rate
+limited and should not be used for a full import.
 """
 
 from __future__ import annotations
@@ -95,6 +95,23 @@ def canonical_district(value: Any) -> str | None:
     key = compact(original)
     key = DISTRICT_ALIASES.get(key, key)
     return key.title() if key in UP_DISTRICTS else None
+
+
+def load_api_key() -> str:
+    """Read the key from the environment first, then the project .env file."""
+    api_key = os.environ.get("DATA_GOV_IN_API_KEY", "").strip()
+    if api_key:
+        return api_key
+    env_path = Path(__file__).resolve().parents[1] / ".env"
+    try:
+        lines = env_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return ""
+    for line in lines:
+        name, separator, value = line.partition("=")
+        if separator and name.strip() == "DATA_GOV_IN_API_KEY":
+            return value.strip().strip("\"'")
+    return ""
 
 
 def fetch_records(api_key: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -190,9 +207,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("data/raw"))
     args = parser.parse_args()
-    api_key = os.environ.get("DATA_GOV_IN_API_KEY", "").strip()
+    api_key = load_api_key()
     if not api_key:
-        print("Set DATA_GOV_IN_API_KEY to your personal data.gov.in API key. The sample key shown on the portal is rate limited.", file=sys.stderr)
+        print("Set DATA_GOV_IN_API_KEY in the environment or project .env file. The sample key shown on the portal is rate limited.", file=sys.stderr)
         return 2
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -222,16 +239,24 @@ def main() -> int:
             writer.writeheader()
             writer.writerows(up_rows)
         frontend_path = Path("frontend/src/data/nfhs5Up.json")
-        if frontend_path.parent.exists():
-            frontend_path.write_text(json.dumps(up_rows, ensure_ascii=False, indent=2), encoding="utf-8")
         backend_path = Path("backend/accounts/data/nfhs5Up.json")
-        if backend_path.parent.exists():
-            backend_path.write_text(json.dumps(up_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+        full_workbook = Path("data/processed/nfhs5_up_full.csv")
+        if full_workbook.exists():
+            print("Retained the full workbook import; API refresh did not replace its 107 source indicators.")
+        else:
+            if frontend_path.parent.exists():
+                frontend_path.write_text(json.dumps(up_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+            if backend_path.parent.exists():
+                backend_path.write_text(json.dumps(up_rows, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Saved raw dataset: {raw_path}")
         print(f"Saved UP indicator file: {processed_path} ({len(up_rows)} matched districts)")
-        if frontend_path.parent.exists():
+        if full_workbook.exists():
+            pass
+        elif frontend_path.parent.exists():
             print(f"Saved React dashboard data: {frontend_path}")
-        if backend_path.parent.exists():
+        if full_workbook.exists():
+            pass
+        elif backend_path.parent.exists():
             print(f"Saved Django API data: {backend_path}")
         missing = sorted(UP_DISTRICTS - {row["district"].casefold() for row in up_rows})
         if missing:
