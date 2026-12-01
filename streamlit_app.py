@@ -42,14 +42,45 @@ DISTRICT_ROWS = [
     ("Agra", "Uttar Pradesh", "DEMO-UP-006", [84.7, 69.1, 27.5, 51.4, 71.8, 89, 30, 39, 65, 86, 79, 97, 63.3, 90], 4.42, 4041),
 ]
 
+# Official Government of Uttar Pradesh district portal list (75 districts).
+# New districts are included in filters and tables; indicator values remain null
+# until a cited, district-level source is loaded for them.
+UP_DISTRICTS = [
+    "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya",
+    "Ayodhya", "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur",
+    "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor",
+    "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah",
+    "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar",
+    "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur",
+    "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj",
+    "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kushinagar",
+    "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba",
+    "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad",
+    "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli",
+    "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur",
+    "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra",
+    "Sultanpur", "Unnao", "Varanasi",
+]
+
 
 @st.cache_data
 def build_data() -> tuple[pd.DataFrame, pd.DataFrame]:
-    records = []
+    existing = {}
     for name, state, code, values, population, area in DISTRICT_ROWS:
         record = {"District": name, "State": state, "District code": code,
                   "Population (lakh)": population, "Area (km²)": area}
         record.update({indicator["key"]: value for indicator, value in zip(INDICATORS, values)})
+        existing[name] = record
+    records = []
+    for index, name in enumerate(UP_DISTRICTS, start=1):
+        record = existing.get(name, {
+            "District": name,
+            "State": "Uttar Pradesh",
+            "District code": f"UP-{index:03d}",
+            "Population (lakh)": None,
+            "Area (km²)": None,
+            **{indicator["key"]: None for indicator in INDICATORS},
+        })
         records.append(record)
     data = pd.DataFrame(records)
     catalog = pd.DataFrame(INDICATORS)
@@ -66,7 +97,7 @@ def build_data() -> tuple[pd.DataFrame, pd.DataFrame]:
         keys = catalog.loc[catalog["sector"] == sector, "key"].tolist()
         data[f"{sector} score"] = scores[keys].mean(axis=1)
     data["DHDI score"] = data[[f"{sector} score" for sector in SECTORS]].mean(axis=1)
-    data["State rank"] = data["DHDI score"].rank(method="min", ascending=False).astype(int)
+    data["State rank"] = data["DHDI score"].rank(method="min", ascending=False).astype("Int64")
     return data, catalog
 
 
@@ -100,7 +131,13 @@ def show_header(subtitle: str) -> None:
 
 
 def band(score: float) -> str:
+    if pd.isna(score):
+        return "No verified data"
     return "Strong" if score >= 60 else "Moderate" if score >= 45 else "Lower"
+
+
+def metric_value(value: object, suffix: str = "") -> str:
+    return "No data" if pd.isna(value) else f"{value:.1f}{suffix}"
 
 
 with st.sidebar:
@@ -117,27 +154,31 @@ if page == "Overview":
     selected = st.selectbox("Select district", DATA["District"].tolist(), index=0)
     row = district_row(selected)
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Composite DHDI", f'{row["DHDI score"]:.1f} / 100', band(row["DHDI score"]))
-    c2.metric("Uttar Pradesh rank", f'{row["State rank"]} / {len(DATA)}')
-    c3.metric("Population (illustrative)", f'{row["Population (lakh)"]:g} lakh')
-    c4.metric("Area", f'{row["Area (km²)"]:,} km²')
+    c1.metric("Composite DHDI", metric_value(row["DHDI score"], " / 100"), band(row["DHDI score"]))
+    c2.metric("Uttar Pradesh rank", f'{row["State rank"]} / 75' if pd.notna(row["State rank"]) else "Not ranked")
+    c3.metric("Population (Census 2011)", metric_value(row["Population (lakh)"], " lakh"))
+    c4.metric("Area", f'{row["Area (km²)"]:,.0f} km²' if pd.notna(row["Area (km²)"]) else "No data")
     left, right = st.columns([1.05, 1])
     with left:
         st.subheader(f"{selected} — category scores")
-        scores = pd.DataFrame({"Category": SECTORS, "Score": [row[f"{s} score"] for s in SECTORS]})
-        chart = px.bar(scores, x="Score", y="Category", orientation="h", color="Category", color_discrete_sequence=COLORS, range_x=[0, 100], text=scores["Score"].map(lambda n: f"{n:.1f}"))
-        chart.update_layout(showlegend=False, height=330, margin=dict(l=8, r=8, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(chart, use_container_width=True)
+        if pd.isna(row["DHDI score"]):
+            st.info("Verified indicator data is not available for this district yet.")
+        else:
+            scores = pd.DataFrame({"Category": SECTORS, "Score": [row[f"{s} score"] for s in SECTORS]})
+            chart = px.bar(scores, x="Score", y="Category", orientation="h", color="Category", color_discrete_sequence=COLORS, range_x=[0, 100], text=scores["Score"].map(lambda n: f"{n:.1f}"))
+            chart.update_layout(showlegend=False, height=330, margin=dict(l=8, r=8, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+            st.plotly_chart(chart, use_container_width=True)
     with right:
         st.subheader("District comparison")
         subset = DATA.sort_values("DHDI score", ascending=False)
         chart = px.bar(subset, x="District", y="DHDI score", color="District", color_discrete_sequence=COLORS, text=subset["DHDI score"].map(lambda n: f"{n:.1f}"))
         chart.update_layout(showlegend=False, height=330, yaxis_range=[0, 100], margin=dict(l=8, r=8, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(chart, use_container_width=True)
-    best, weakest = max(SECTORS, key=lambda s: row[f"{s} score"]), min(SECTORS, key=lambda s: row[f"{s} score"])
-    st.subheader("Key takeaways")
-    st.info(f"{selected}'s strongest category is **{best}** ({row[f'{best} score']:.1f}); **{weakest}** ({row[f'{weakest} score']:.1f}) is its lowest-scoring category in this six-district demonstration peer set.")
-    st.caption("Scores use peer-set min–max normalization and equal category weighting; rankings change when the comparison districts change.")
+    if pd.notna(row["DHDI score"]):
+        best, weakest = max(SECTORS, key=lambda s: row[f"{s} score"]), min(SECTORS, key=lambda s: row[f"{s} score"])
+        st.subheader("Key takeaways")
+        st.info(f"{selected}'s strongest category is **{best}** ({row[f'{best} score']:.1f}); **{weakest}** ({row[f'{weakest} score']:.1f}) is its lowest-scoring category in the available demonstration peer set.")
+    st.caption("UP has 75 districts. Composite scores are available only for the six districts with illustrative demo values; blank values are missing, not zero.")
 
 elif page == "Compare Districts":
     show_header("Compare indicator values and category scores across two Uttar Pradesh districts.")
@@ -147,8 +188,8 @@ elif page == "Compare Districts":
     d2 = col2.selectbox("District 2", options, index=1)
     first, second = district_row(d1), district_row(d2)
     m1, m2 = st.columns(2)
-    m1.metric(f"{d1} composite score", f'{first["DHDI score"]:.1f} / 100', f'Rank {first["State rank"]}')
-    m2.metric(f"{d2} composite score", f'{second["DHDI score"]:.1f} / 100', f'Rank {second["State rank"]}')
+    m1.metric(f"{d1} composite score", metric_value(first["DHDI score"], " / 100"), f'Rank {first["State rank"]}' if pd.notna(first["State rank"]) else "Not ranked: no data")
+    m2.metric(f"{d2} composite score", metric_value(second["DHDI score"], " / 100"), f'Rank {second["State rank"]}' if pd.notna(second["State rank"]) else "Not ranked: no data")
     category = pd.DataFrame({"Category": SECTORS, d1: [first[f"{s} score"] for s in SECTORS], d2: [second[f"{s} score"] for s in SECTORS]})
     st.subheader("Category performance")
     melted = category.melt(id_vars="Category", var_name="District", value_name="Score")
@@ -181,8 +222,8 @@ elif page == "Rankings":
     show_header("View the relative composite index and category rankings for the demonstration districts.")
     selected_sector = st.selectbox("Rank by", ["Overall DHDI", *SECTORS])
     score_column = "DHDI score" if selected_sector == "Overall DHDI" else f"{selected_sector} score"
-    ranked = DATA.sort_values(score_column, ascending=False).reset_index(drop=True)
-    ranked.insert(0, "Rank", range(1, len(ranked) + 1))
+    ranked = DATA.sort_values(score_column, ascending=False, na_position="last").copy()
+    ranked.insert(0, "Rank", ranked[score_column].rank(method="min", ascending=False).astype("Int64"))
     ranked[score_column] = ranked[score_column].round(1)
     st.dataframe(ranked[["Rank", "District", score_column, "Population (lakh)", "District code"]], hide_index=True, use_container_width=True)
     fig = px.bar(ranked, x="District", y=score_column, color="District", color_discrete_sequence=COLORS, range_y=[0, 100], text=ranked[score_column].map(lambda n: f"{n:.1f}"))
@@ -192,8 +233,9 @@ elif page == "Rankings":
 else:
     show_header("Review the indicator catalog, source notes, and composite-score method.")
     st.subheader("Composite Development Index")
-    st.markdown("Indicators are min–max normalized across the six demonstration districts. Higher-is-better indicators use **(x − min) / (max − min) × 100**; lower-is-better indicators reverse the result. Indicators are averaged within each sector, and the five sector means receive equal weight in the composite.")
-    st.warning("This is a peer-set-dependent prototype score, not an official District Development Index. All dashboard observations are illustrative demo data. Do not use these values for planning, evaluation, or policy decisions.")
+    st.markdown("Indicators are min–max normalized across districts with available values. Higher-is-better indicators use **(x − min) / (max − min) × 100**; lower-is-better indicators reverse the result. Indicators are averaged within each sector, and the five sector means receive equal weight in the composite.")
+    st.warning("This is a peer-set-dependent prototype score, not an official District Development Index. The six districts with values still use illustrative demo data; the remaining UP districts are listed but their indicator values are missing. Do not use demo scores for planning, evaluation, or policy decisions.")
+    st.markdown("**Administrative district list:** [Government of Uttar Pradesh district portal](https://uttarpradesh.s3waas.gov.in/) (75 districts). The new district rows use internal `UP-###` placeholders, not official LGD codes.")
     st.subheader("Indicator catalog and source status")
     st.dataframe(CATALOG.rename(columns={"key": "Field", "name": "Indicator", "sector": "Sector", "unit": "Unit", "direction": "Preferred direction", "source": "Source note"}), hide_index=True, use_container_width=True)
     st.subheader("CSV integration contract")
