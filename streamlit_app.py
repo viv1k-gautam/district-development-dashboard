@@ -20,6 +20,15 @@ INDICATORS = [
     {"key": "stunting", "name": "Children under 5 who are stunted", "unit": "%", "direction": "lower"},
     {"key": "maternal_anemia", "name": "Women age 15-49 with anaemia", "unit": "%", "direction": "lower"},
 ]
+HEALTH_SCHEMES = [
+    {"name": "Ayushman Bharat – PM-JAY", "area": "Financial protection", "who": "Eligible low-income and vulnerable families", "purpose": "Hospitalization cover through empanelled hospitals for eligible families.", "action": "Help residents check entitlement, locate empanelled hospitals, and resolve e-card or claim access issues.", "url": "https://pmjay.gov.in/", "source": "National Health Authority"},
+    {"name": "Ayushman Arogya Mandir", "area": "Primary care", "who": "People living in the service area", "purpose": "Bring comprehensive primary health services closer to communities.", "action": "Improve facility readiness, outreach, screening, referral follow-up, and awareness of local services.", "url": "https://nhm.gov.in/", "source": "National Health Mission"},
+    {"name": "Janani Suraksha Yojana (JSY)", "area": "Maternal health", "who": "Eligible pregnant women, with special focus on low-performing states including Uttar Pradesh", "purpose": "Promote institutional delivery and reduce maternal and neonatal mortality through cash assistance and care linkage.", "action": "Strengthen ASHA support, pregnancy registration, timely referral, and post-delivery follow-up.", "url": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841", "source": "National Health Mission"},
+    {"name": "Janani Shishu Suraksha Karyakram (JSSK)", "area": "Maternal and newborn health", "who": "Pregnant women delivering in public facilities and sick infants", "purpose": "Provide free and cashless delivery and related services at government health facilities, including transport and diagnostics as specified by the programme.", "action": "Review awareness and availability of entitlements at facilities, referral transport, and grievance resolution.", "url": "https://www.nhm.gov.in/index4.php?lang=1&level=0&lid=171&linkid=150", "source": "National Health Mission"},
+    {"name": "Universal Immunization Programme (UIP)", "area": "Immunization", "who": "Pregnant women, infants, and children", "purpose": "Provide vaccination through the government health system against vaccine-preventable diseases.", "action": "Use due lists and outreach sessions to identify missed children, reduce missed doses, and improve completion follow-up.", "url": "https://www.nhm.gov.in/index1.php?lang=1&level=2&lid=220&sublinkid=824", "source": "National Health Mission"},
+    {"name": "Rashtriya Bal Swasthya Karyakram (RBSK)", "area": "Child health", "who": "Children from birth to 18 years", "purpose": "Screen for birth defects, diseases, deficiencies, and developmental delays, with early intervention and referral support.", "action": "Strengthen screening coverage, district early-intervention referrals, treatment follow-up, and family awareness.", "url": "https://www.nhm.gov.in/index1.php?lang=1&level=0&lid=773&linkid=499", "source": "National Health Mission"},
+    {"name": "Pradhan Mantri Matru Vandana Yojana (PMMVY)", "area": "Maternal health and nutrition", "who": "Eligible pregnant and lactating women", "purpose": "Provide maternity benefit through direct benefit transfer to support health-seeking behaviour and partial wage-loss compensation, subject to scheme eligibility and conditions.", "action": "Help eligible women register through the official portal or local Anganwadi/ASHA support and complete required steps on time.", "url": "https://www.wcd.gov.in/offerings/pradhan-mantri-matru-vandana-yojana", "source": "Ministry of Women and Child Development"},
+]
 
 st.set_page_config(
     page_title="UP District Health Analytics",
@@ -104,7 +113,7 @@ if DATA.empty:
 with st.sidebar:
     st.markdown("## 🩺 UP Health")
     st.caption("Uttar Pradesh district health dashboard")
-    page = st.radio("Navigate", ["Overview", "Compare districts", "Health indicators", "Health rankings", "Data & sources"], label_visibility="collapsed")
+    page = st.radio("Navigate", ["Overview", "Compare districts", "Health indicators", "Health rankings", "Government health schemes", "Data & sources"], label_visibility="collapsed")
     st.divider()
     st.caption("NFHS-5 • 75 Uttar Pradesh districts • 2019-21")
 
@@ -176,6 +185,22 @@ elif page == "Health rankings":
     ranked[indicator["key"]] = ranked[indicator["key"]].round(2)
     st.dataframe(ranked[["Rank", "district", indicator["key"]]].rename(columns={"district": "District", indicator["key"]: f'{indicator["name"]} ({indicator["unit"]})'}), hide_index=True, use_container_width=True, height=600)
     st.download_button("Download health ranking CSV", ranked[["Rank", "district", indicator["key"]]].to_csv(index=False).encode("utf-8"), "up_health_ranking.csv", "text/csv")
+
+elif page == "Government health schemes":
+    show_header("Explore government health programmes that can support better health outcomes across Uttar Pradesh districts.")
+    st.info("Use these as programme references for district planning. Scheme benefits and eligibility may change; confirm them on the official government page. This section does not show live district coverage, spending, or implementation status.")
+    areas = ["All health areas", *dict.fromkeys(item["area"] for item in HEALTH_SCHEMES)]
+    selected_area = st.selectbox("Filter by health area", areas)
+    shown = HEALTH_SCHEMES if selected_area == "All health areas" else [item for item in HEALTH_SCHEMES if item["area"] == selected_area]
+    for start in range(0, len(shown), 2):
+        columns = st.columns(2)
+        for column, scheme in zip(columns, shown[start:start + 2]):
+            with column:
+                with st.container(border=True):
+                    st.subheader(scheme["name"])
+                    st.caption(scheme["area"])
+                    st.markdown(f"**Who it serves:** {scheme['who']}\n\n**What it does:** {scheme['purpose']}\n\n**District improvement action:** {scheme['action']}")
+                    st.link_button(f"Official information — {scheme['source']} ↗", scheme["url"])
 
 else:
     show_header("Review source coverage and health-score methodology.")

@@ -29,6 +29,7 @@ export default function App() {
           <Route path="/map" element={<Explore />} />
           <Route path="/compare" element={<Explore />} />
           <Route path="/indicators" element={<Explore />} />
+          <Route path="/health-schemes" element={<Explore />} />
           <Route path="/rankings" element={<Explore />} />
           <Route path="/ai-insights" element={<Explore />} />
           <Route path="/reports" element={<Explore />} />

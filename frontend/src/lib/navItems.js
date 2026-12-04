@@ -1,5 +1,5 @@
 import {
-  Home, Map as MapIcon, BarChart3, GitCompare, Activity,
+  Home, Map as MapIcon, BarChart3, GitCompare, Activity, HeartHandshake,
   Trophy, Sparkles, FileText, Database, Info,
 } from "lucide-react";
 
@@ -9,6 +9,7 @@ export const navItems = [
   { to: "/district-analysis", label: "District Health", icon: BarChart3 },
   { to: "/compare", label: "Compare Health", icon: GitCompare },
   { to: "/indicators", label: "Health Indicators", icon: Activity },
+  { to: "/health-schemes", label: "Health Schemes", icon: HeartHandshake },
   { to: "/rankings", label: "Health Rankings", icon: Trophy },
   { to: "/ai-insights", label: "Health Insights", icon: Sparkles },
   { to: "/reports", label: "Health Exports", icon: FileText },
