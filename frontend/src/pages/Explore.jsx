@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Card from "../components/Card";
+import UpDistrictMap from "../components/UpDistrictMap";
 import { districts, indicators, healthScore, referencePeriod } from "../data/districtSample";
 
 const box = "rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm";
@@ -70,7 +71,9 @@ function About() {
 
 function MapView() {
   const ranked = [...districts].sort((a,b)=>(healthScore(b)??-1)-(healthScore(a)??-1));
-  return <div className="space-y-4"><header><h1 className="text-3xl font-bold">Uttar Pradesh health districts</h1><p className="text-slate-500">All 75 districts with their NFHS-5 health score and source-data availability.</p></header><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ranked.map((district,index)=><Link to="/district-analysis" state={{district:district.name}} key={district.code} className="rounded-xl border border-slate-200 bg-white p-4"><div className="mb-3 h-2 rounded-full" style={{background:`hsl(${215-index*4} 75% 50%)`}}/><b>{district.name}</b><p className="text-sm text-slate-500">{district.state} · health score {fmt(healthScore(district))}</p><p className="mt-2 text-xs text-slate-400">{district.nfhs5Indicators.length} source fields · {referencePeriod}</p></Link>)}</div></div>;
+  const [selectedName, setSelectedName] = useState("Jaunpur");
+  const selected = districts.find((district) => district.name === selectedName) ?? districts[0];
+  return <div className="space-y-4"><header><h1 className="text-3xl font-bold">Uttar Pradesh health districts</h1><p className="text-slate-500">Interactive boundary map and NFHS-5 health score for all 75 Uttar Pradesh districts.</p></header><Card title="District health map" subtitle="Map colors represent the project’s relative health score; click a district to select it."><UpDistrictMap selectedDistrict={selected.name} onSelect={setSelectedName} height={500}/><div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-4"><div><b className="text-lg">{selected.name}</b><p className="text-sm text-slate-500">Health score {fmt(healthScore(selected))} / 100 · {selected.nfhs5Indicators.length} source fields · {referencePeriod}</p></div><Link className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white" to="/district-analysis" state={{district:selected.name}}>Open {selected.name} analysis →</Link></div></Card><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ranked.map((district,index)=><button type="button" onClick={()=>setSelectedName(district.name)} key={district.code} className={`rounded-xl border bg-white p-4 text-left transition hover:border-blue-400 ${selected.name===district.name?"border-blue-500 ring-2 ring-blue-100":"border-slate-200"}`}><div className="mb-3 h-2 rounded-full" style={{background:`hsl(${Math.max(8,8+(healthScore(district)??0)*1.12)} 72% 52%)`}}/><b>{district.name}</b><p className="text-sm text-slate-500">Health score {fmt(healthScore(district))} / 100</p><p className="mt-2 text-xs text-slate-400">{district.nfhs5Indicators.length} source fields · {referencePeriod}</p></button>)}</div></div>;
 }
 
 function Insights() {
