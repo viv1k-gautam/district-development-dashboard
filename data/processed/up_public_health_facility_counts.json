@@ -1,0 +1,527 @@
+{
+  "aligarh": {
+    "district": "Aligarh",
+    "total": 542,
+    "hospitals": 22,
+    "primary": 57,
+    "subcentres": 463
+  },
+  "mainpuri": {
+    "district": "Mainpuri",
+    "total": 331,
+    "hospitals": 12,
+    "primary": 57,
+    "subcentres": 262
+  },
+  "chandauli": {
+    "district": "Chandauli",
+    "total": 326,
+    "hospitals": 10,
+    "primary": 31,
+    "subcentres": 285
+  },
+  "unnao": {
+    "district": "Unnao",
+    "total": 513,
+    "hospitals": 26,
+    "primary": 52,
+    "subcentres": 435
+  },
+  "shravasti": {
+    "district": "Shravasti",
+    "total": 165,
+    "hospitals": 9,
+    "primary": 10,
+    "subcentres": 146
+  },
+  "chitrakoot": {
+    "district": "Chitrakoot",
+    "total": 206,
+    "hospitals": 9,
+    "primary": 29,
+    "subcentres": 168
+  },
+  "pratapgarh": {
+    "district": "Pratapgarh",
+    "total": 607,
+    "hospitals": 33,
+    "primary": 64,
+    "subcentres": 510
+  },
+  "raebareli": {
+    "district": "Rae Bareli",
+    "total": 508,
+    "hospitals": 23,
+    "primary": 54,
+    "subcentres": 431
+  },
+  "moradabad": {
+    "district": "Moradabad",
+    "total": 474,
+    "hospitals": 13,
+    "primary": 59,
+    "subcentres": 402
+  },
+  "varanasi": {
+    "district": "Varanasi",
+    "total": 454,
+    "hospitals": 23,
+    "primary": 55,
+    "subcentres": 376
+  },
+  "muzaffarnagar": {
+    "district": "Muzaffarnagar",
+    "total": 398,
+    "hospitals": 15,
+    "primary": 50,
+    "subcentres": 333
+  },
+  "kannauj": {
+    "district": "Kannauj",
+    "total": 301,
+    "hospitals": 16,
+    "primary": 36,
+    "subcentres": 249
+  },
+  "balrampur": {
+    "district": "Balrampur",
+    "total": 386,
+    "hospitals": 14,
+    "primary": 35,
+    "subcentres": 337
+  },
+  "bareilly": {
+    "district": "Bareilly",
+    "total": 662,
+    "hospitals": 22,
+    "primary": 80,
+    "subcentres": 560
+  },
+  "auraiya": {
+    "district": "Auraiya",
+    "total": 234,
+    "hospitals": 11,
+    "primary": 28,
+    "subcentres": 195
+  },
+  "mahoba": {
+    "district": "Mahoba",
+    "total": 193,
+    "hospitals": 10,
+    "primary": 14,
+    "subcentres": 169
+  },
+  "sultanpur": {
+    "district": "Sultanpur",
+    "total": 485,
+    "hospitals": 18,
+    "primary": 46,
+    "subcentres": 421
+  },
+  "shahjahanpur": {
+    "district": "Shahjahanpur",
+    "total": 507,
+    "hospitals": 17,
+    "primary": 54,
+    "subcentres": 436
+  },
+  "rampur": {
+    "district": "Rampur",
+    "total": 379,
+    "hospitals": 7,
+    "primary": 39,
+    "subcentres": 333
+  },
+  "etah": {
+    "district": "Etah",
+    "total": 329,
+    "hospitals": 10,
+    "primary": 35,
+    "subcentres": 284
+  },
+  "sambhal": {
+    "district": "Sambhal",
+    "total": 351,
+    "hospitals": 11,
+    "primary": 37,
+    "subcentres": 303
+  },
+  "bijnor": {
+    "district": "Bijnor",
+    "total": 622,
+    "hospitals": 16,
+    "primary": 67,
+    "subcentres": 539
+  },
+  "mathura": {
+    "district": "Mathura",
+    "total": 383,
+    "hospitals": 15,
+    "primary": 37,
+    "subcentres": 331
+  },
+  "jaunpur": {
+    "district": "Jaunpur",
+    "total": 829,
+    "hospitals": 27,
+    "primary": 89,
+    "subcentres": 713
+  },
+  "lucknow": {
+    "district": "Lucknow",
+    "total": 545,
+    "hospitals": 38,
+    "primary": 88,
+    "subcentres": 419
+  },
+  "shamli": {
+    "district": "Shamli",
+    "total": 191,
+    "hospitals": 9,
+    "primary": 27,
+    "subcentres": 155
+  },
+  "fatehpur": {
+    "district": "Fatehpur",
+    "total": 458,
+    "hospitals": 15,
+    "primary": 48,
+    "subcentres": 395
+  },
+  "hamirpur": {
+    "district": "Hamirpur",
+    "total": 273,
+    "hospitals": 12,
+    "primary": 37,
+    "subcentres": 224
+  },
+  "lakhimpur kheri": {
+    "district": "Lakhimpur Kheri",
+    "total": 723,
+    "hospitals": 18,
+    "primary": 68,
+    "subcentres": 637
+  },
+  "prayagraj": {
+    "district": "Prayagraj",
+    "total": 924,
+    "hospitals": 37,
+    "primary": 91,
+    "subcentres": 796
+  },
+  "deoria": {
+    "district": "Deoria",
+    "total": 594,
+    "hospitals": 18,
+    "primary": 80,
+    "subcentres": 496
+  },
+  "ambedkar nagar": {
+    "district": "Ambedkar Nagar",
+    "total": 373,
+    "hospitals": 16,
+    "primary": 35,
+    "subcentres": 322
+  },
+  "ayodhya": {
+    "district": "Ayodhya",
+    "total": 410,
+    "hospitals": 21,
+    "primary": 37,
+    "subcentres": 352
+  },
+  "siddharthnagar": {
+    "district": "Siddharth Nagar",
+    "total": 509,
+    "hospitals": 14,
+    "primary": 70,
+    "subcentres": 425
+  },
+  "sitapur": {
+    "district": "Sitapur",
+    "total": 769,
+    "hospitals": 25,
+    "primary": 82,
+    "subcentres": 662
+  },
+  "hapur": {
+    "district": "Hapur",
+    "total": 234,
+    "hospitals": 10,
+    "primary": 30,
+    "subcentres": 194
+  },
+  "meerut": {
+    "district": "Meerut",
+    "total": 449,
+    "hospitals": 18,
+    "primary": 60,
+    "subcentres": 371
+  },
+  "kanpur nagar": {
+    "district": "Kanpur Nagar",
+    "total": 600,
+    "hospitals": 20,
+    "primary": 95,
+    "subcentres": 485
+  },
+  "hardoi": {
+    "district": "Hardoi",
+    "total": 627,
+    "hospitals": 24,
+    "primary": 57,
+    "subcentres": 546
+  },
+  "firozabad": {
+    "district": "Firozabad",
+    "total": 368,
+    "hospitals": 11,
+    "primary": 69,
+    "subcentres": 288
+  },
+  "kasganj": {
+    "district": "Kasganj",
+    "total": 261,
+    "hospitals": 6,
+    "primary": 36,
+    "subcentres": 219
+  },
+  "kanpur dehat": {
+    "district": "Kanpur Dehat",
+    "total": 328,
+    "hospitals": 13,
+    "primary": 30,
+    "subcentres": 285
+  },
+  "maharajganj": {
+    "district": "Maharajganj",
+    "total": 546,
+    "hospitals": 18,
+    "primary": 41,
+    "subcentres": 487
+  },
+  "mirzapur": {
+    "district": "Mirzapur",
+    "total": 415,
+    "hospitals": 12,
+    "primary": 53,
+    "subcentres": 350
+  },
+  "ghaziabad": {
+    "district": "Ghaziabad",
+    "total": 343,
+    "hospitals": 10,
+    "primary": 68,
+    "subcentres": 265
+  },
+  "ghazipur": {
+    "district": "Ghazipur",
+    "total": 615,
+    "hospitals": 21,
+    "primary": 62,
+    "subcentres": 532
+  },
+  "banda": {
+    "district": "Banda",
+    "total": 373,
+    "hospitals": 12,
+    "primary": 54,
+    "subcentres": 307
+  },
+  "farrukhabad": {
+    "district": "Farrukhabad",
+    "total": 334,
+    "hospitals": 13,
+    "primary": 34,
+    "subcentres": 287
+  },
+  "saharanpur": {
+    "district": "Saharanpur",
+    "total": 499,
+    "hospitals": 26,
+    "primary": 59,
+    "subcentres": 414
+  },
+  "bhadohi": {
+    "district": "Bhadohi",
+    "total": 262,
+    "hospitals": 12,
+    "primary": 20,
+    "subcentres": 230
+  },
+  "amroha": {
+    "district": "Amroha",
+    "total": 289,
+    "hospitals": 10,
+    "primary": 33,
+    "subcentres": 246
+  },
+  "gorakhpur": {
+    "district": "Gorakhpur",
+    "total": 792,
+    "hospitals": 28,
+    "primary": 89,
+    "subcentres": 675
+  },
+  "basti": {
+    "district": "Basti",
+    "total": 447,
+    "hospitals": 19,
+    "primary": 41,
+    "subcentres": 387
+  },
+  "ballia": {
+    "district": "Ballia",
+    "total": 564,
+    "hospitals": 22,
+    "primary": 76,
+    "subcentres": 466
+  },
+  "sant kabir nagar": {
+    "district": "Sant Kabir Nagar",
+    "total": 307,
+    "hospitals": 8,
+    "primary": 28,
+    "subcentres": 271
+  },
+  "baghpat": {
+    "district": "Baghpat",
+    "total": 245,
+    "hospitals": 10,
+    "primary": 23,
+    "subcentres": 212
+  },
+  "etawah": {
+    "district": "Etawah",
+    "total": 284,
+    "hospitals": 16,
+    "primary": 35,
+    "subcentres": 233
+  },
+  "amethi": {
+    "district": "Amethi",
+    "total": 392,
+    "hospitals": 16,
+    "primary": 30,
+    "subcentres": 346
+  },
+  "barabanki": {
+    "district": "Barabanki",
+    "total": 569,
+    "hospitals": 24,
+    "primary": 60,
+    "subcentres": 485
+  },
+  "agra": {
+    "district": "Agra",
+    "total": 611,
+    "hospitals": 23,
+    "primary": 78,
+    "subcentres": 510
+  },
+  "bahraich": {
+    "district": "Bahraich",
+    "total": 715,
+    "hospitals": 19,
+    "primary": 59,
+    "subcentres": 637
+  },
+  "gautam buddha nagar": {
+    "district": "Gautam Buddha Nagar",
+    "total": 185,
+    "hospitals": 9,
+    "primary": 37,
+    "subcentres": 139
+  },
+  "bulandshahar": {
+    "district": "Bulandshahar",
+    "total": 566,
+    "hospitals": 18,
+    "primary": 72,
+    "subcentres": 476
+  },
+  "pilibhit": {
+    "district": "Pilibhit",
+    "total": 364,
+    "hospitals": 14,
+    "primary": 30,
+    "subcentres": 320
+  },
+  "badaun": {
+    "district": "Badaun",
+    "total": 510,
+    "hospitals": 19,
+    "primary": 51,
+    "subcentres": 440
+  },
+  "gonda": {
+    "district": "Gonda",
+    "total": 647,
+    "hospitals": 18,
+    "primary": 55,
+    "subcentres": 574
+  },
+  "kaushambi": {
+    "district": "Kaushambi",
+    "total": 291,
+    "hospitals": 11,
+    "primary": 34,
+    "subcentres": 246
+  },
+  "sonbhadra": {
+    "district": "Sonbhadra",
+    "total": 338,
+    "hospitals": 14,
+    "primary": 45,
+    "subcentres": 279
+  },
+  "lalitpur": {
+    "district": "Lalitpur",
+    "total": 240,
+    "hospitals": 7,
+    "primary": 25,
+    "subcentres": 208
+  },
+  "jhansi": {
+    "district": "Jhansi",
+    "total": 421,
+    "hospitals": 15,
+    "primary": 45,
+    "subcentres": 361
+  },
+  "kushinagar": {
+    "district": "Kushinagar",
+    "total": 637,
+    "hospitals": 18,
+    "primary": 60,
+    "subcentres": 559
+  },
+  "hathras": {
+    "district": "Hathras",
+    "total": 293,
+    "hospitals": 12,
+    "primary": 30,
+    "subcentres": 251
+  },
+  "jalaun": {
+    "district": "Jalaun",
+    "total": 363,
+    "hospitals": 11,
+    "primary": 41,
+    "subcentres": 311
+  },
+  "azamgarh": {
+    "district": "Azamgarh",
+    "total": 779,
+    "hospitals": 31,
+    "primary": 75,
+    "subcentres": 673
+  },
+  "mau": {
+    "district": "Maunathbhanjan",
+    "total": 342,
+    "hospitals": 13,
+    "primary": 42,
+    "subcentres": 287
+  }
+}
