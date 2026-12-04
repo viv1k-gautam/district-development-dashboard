@@ -73,7 +73,7 @@ export default function Signup() {
         <Link to="/login" className="mb-6 flex items-center justify-center gap-3">
           <HeartPulse size={44} strokeWidth={1.7} className="text-pink-400" />
           <div>
-            <p className="text-2xl font-bold leading-none">DHDAD</p>
+            <p className="text-2xl font-bold leading-none">UP HEALTH</p>
             <p className="mt-1 text-xs text-slate-200">
               District Health Development Analytics Dashboard
             </p>

@@ -141,7 +141,7 @@ export default function Login() {
 
             <div>
               <p className="text-2xl font-bold leading-none sm:text-3xl">
-                DHDAD
+                UP HEALTH
               </p>
               <p className="mt-1 max-w-[242px] text-xs leading-snug text-slate-200 sm:text-sm">
                 District Health Development Analytics Dashboard

@@ -8,9 +8,9 @@ export default function Sidebar() {
       <div className="flex items-center gap-3 px-5 py-5">
         <HeartPulse size={40} strokeWidth={1.75} className="shrink-0 text-pink-400" />
         <div>
-          <p className="text-xl font-bold leading-none text-white">DHDAD</p>
+          <p className="text-xl font-bold leading-none text-white">UP HEALTH</p>
           <p className="mt-1 text-[11px] leading-tight text-slate-300">
-            District Development Data Analytics Dashboard
+            District Health Analytics
           </p>
         </div>
       </div>
@@ -37,7 +37,7 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <p className="px-6 pb-8 text-base italic leading-7 text-slate-400">"Better data for stronger districts."</p>
+      <p className="px-6 pb-8 text-base italic leading-7 text-slate-400">"Health facts for every UP district."</p>
     </aside>
   );
 }

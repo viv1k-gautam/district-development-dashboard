@@ -47,7 +47,7 @@ export default function Topbar() {
       <div className="flex items-center gap-4">
         <label className="hidden w-80 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm md:flex">
           <input
-            placeholder="Search for a district, state or indicator..."
+            placeholder="Search a UP district or health indicator..."
             className="w-full bg-transparent outline-none placeholder:text-slate-400"
           />
           <Search size={18} className="text-slate-500" />
